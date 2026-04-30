@@ -1,0 +1,320 @@
+---
+title: "REACH MSNA Admin maps"
+output: html_document
+date: "2026-04-28"
+---
+
+set wd
+```{r}
+setwd("C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/REACH MSNA")
+```
+
+Load libraries
+```{r}
+library(sf)           # Vector spatial data
+library(terra)        # Raster spatial data
+library(exactextractr) # Fast raster extraction
+library(dplyr)        # Data manipulation
+library(tidyr)        # Data reshaping
+library(ggplot2)
+library(readr)
+```
+
+Load Haiti admin 2 file
+```{r}
+HTI <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/hti_admin_boundaries.shp.zip/hti_admin2.shp") 
+```
+```{r}
+hti_msna_a2 <- data.frame(
+  admin2 = c(
+    "HT0431", "HT0613", "HT0632", "HT0432", "HT0511", "HT0612", "HT0413", 
+    "HT0523", "HT0932", "HT0411", "HT0934", "HT0531", "HT0532", "HT0631", 
+    "HT0611", "HT0522", "HT0521", "HT0433", "HT0931", "HT0441", "HT0633", 
+    "HT0621", "HT0623", "HT0111", "HT0118", "HT0117", "HT0911", "HT0131", 
+    "HT0512", "HT0112", "HT0113", "HT0412", "HT0421", "HT0552", "HT0921", 
+    "HT0551", "HT0641", "HT0422", "HT0642", "HT0541", "HT0442", "HT0922", 
+    "HT0423", "HT0912", "HT0443", "HT0614", "HT0913", "HT0914", "HT0234", 
+    "HT0311", "HT0323", "HT0361", "HT0313", "HT0142", "HT0114", "HT0121", 
+    "HT1011", "HT0731", "HT0122", "HT0811", "HT0211", "HT0233", "HT0371", 
+    "HT1013", "HT0141", "HT0152", "HT0351", "HT0151", "HT0132", "HT0352", 
+    "HT0732", "HT0123", "HT0134", "HT0222", "HT0733", "HT0232", "HT0135", 
+    "HT0711", "HT0831", "HT0231", "HT0834", "HT0832", "HT0372", "HT0712", 
+    "HT1012", "HT1014", "HT0715", "HT0212", "HT0812", "HT0221", "HT1021", 
+    "HT0722", "HT0721", "HT0322", "HT0713", "HT0321", "HT0833", "HT0814", 
+    "HT0743", "HT1023", "HT0751", "HT0714", "HT0753", "HT1031", "HT0741", 
+    "HT0214", "HT0821", "HT0742", "HT0822", "HT1024", "HT1022", "HT0823", 
+    "HT1025", "HT0341", "HT1032", "HT0343", "HT0344", "HT0331", "HT0342", 
+    "HT0332"
+  ))
+```
+
+add a column which identifies which admin 3 have been surveyed from the MSNA REACH
+```{r}
+HTI$surveyed <- HTI$adm2_pcode %in% hti_msna_a2$admin2
+#check
+sum(HTI$surveyed)
+```
+
+plot admin2 coverage for Haiti
+```{r}
+
+ggplot(HTI) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+
+Load lebanon admin 2 files
+```{r}
+LBN <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/lbn_admin_boundaries.shp.zip/lbn_admin2.shp")
+```
+Load lebanon admin 2 coverage from REACH MSNA
+```{r}
+lbn_msna_a2 <- data.frame(
+  District = c(
+    "El Nabatieh",
+    "Hasbaya",
+    "Rachaya",
+    "Zahle",
+    "Baalbek",
+    "West Bekaa",
+    "Bent Jbeil",
+    "Marjaayoun",
+    "Jezzine",
+    "Saida",
+    "Sour",
+    "El Meten",
+    "Beirut",
+    "Kesrwane",
+    "Chouf",
+    "Aley",
+    "Tripoli",
+    "Akkar",
+    "Zgharta",
+    "El Batroun",
+    "El Koura",
+    "Jbeil",
+    "Baabda"
+  )
+)
+
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+LBN$surveyed <- LBN$adm2_name %in% lbn_msna_a2$District
+#check
+sum(LBN$surveyed)
+```
+plot the surveyed vs not surveyed
+```{r}
+ggplot(LBN) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+
+load CAR admin 2 shape file
+```{r}
+CAR <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/caf_admin_boundaries.shp.zip/caf_admin2.shp")
+```
+copy CAR MSNA admin2 levels surveyed 
+```{r}
+#car_msna_a2 <- read.delim("clipboard", header = TRUE)
+
+#head(car_msna_a2)
+
+#dput(car_msna_a2)
+
+car_msna_a2 <- data.frame(admin2 = c("CF713", "CF411", "CF421", "CF612", 
+"CF531", "CF621", "CF341", "CF312", "CF534", "CF422", "CF533", 
+"CF342", "CF413", "CF412", "CF624", "CF616", "CF323", "CF322", 
+"CF311", "CF345", "CF512", "CF511", "CF614", "CF611", "CF115", 
+"CF625", "CF324", "CF631", "CF623", "CF414", "CF124", "CF332", 
+"CF343", "CF344", "CF113", "CF431", "CF116", "CF521", "CF635", 
+"CF522", "CF434", "CF321", "CF114", "CF615", "CF313", "CF334", 
+"CF632", "CF523", "CF333", "CF433", "CF331", "CF316", "CF241", 
+"CF633", "CF243", "CF242", "CF435"))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+CAR$surveyed <- CAR$adm2_pcode %in% car_msna_a2$admin2
+#check
+sum(CAR$surveyed)
+```
+plot this
+```{r}
+ggplot(CAR) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+
+Load Kenya admin 2 shapefile
+```{r}
+KEN <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/ken_admin_boundaries.shp.zip/ken_admin2.shp")
+```
+
+paste the admin 2 coverage of msna 
+```{r}
+ken_msna_a2 <- data.frame(admin2 = c("Garissa Township", "Balambala", "Ijara", "Fafi", "Dadaab", "Hulugho", "Lagdera", "Mandera", "Mandera West", "Banisa", "Kutulo", "Lafey", "Mandera Central", "Mandera East", "Mandera North", "Moyale", "North Horr", "Sololo", "Loiyangalani", "Marsabit Central", "Marsabit North", "Marsabit South", "Loima", "Turkana West", "Turkana East", "Turkana South", "Turkana North", "Turkana Central", "Kibish"))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+KEN$surveyed <- KEN$adm2_name %in% ken_msna_a2$admin2
+#check
+sum(KEN$surveyed)
+```
+
+plot 
+```{r}
+ggplot(KEN) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+
+load Mali admin2 boundaries
+```{r}
+MLI <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/mli_admin_boundaries.shp.zip/mli_admin2.shp")
+```
+
+copy admin2 Mali from msna
+```{r}
+mli_msna_a2 <- data.frame(
+  admin2 = c(
+    "ML0404", "ML0403", "ML0506", "ML0508", "ML0407", "ML0402", "ML0502", 
+    "ML0401", "ML0703", "ML0604", "ML0602", "ML0605", "ML0603", "ML0405", 
+    "ML0802", "ML0801", "ML0702", "ML0804", "ML0803", "ML0701", "ML0406", 
+    "ML0507", "ML0601", "ML1001", "ML0504", "ML0505", "ML0503", "ML0501", 
+    "ML0203", "ML0901", "ML0202", "ML0205", "ML0206", "ML0101", "ML0103", 
+    "ML0204", "ML0305", "ML0302", "ML0201", "ML0207", "ML0303", "ML0104", 
+    "ML0306", "ML0107", "ML0102", "ML0106", "ML0307", "ML0304", "ML0301", 
+    "ML0105"
+  ))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+MLI$surveyed <- MLI$adm2_pcode %in% mli_msna_a2$admin2
+#check
+sum(MLI$surveyed)
+```
+plot
+```{r}
+ggplot(MLI) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+
+load ukraine admin 2 
+```{r}
+UKR <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/ukr_admin_boundaries.shp.zip/ukr_admin2.shp")
+```
+
+copy admin 2 surveyed areas
+```{r}
+ukr_msna_a2 <- data.frame(
+  admin2 = c(
+    "Sumskyi", "Bohodukhivskyi", "Koriukivskyi", "Berestynskyi", 
+    "Kharkivskyi", "Kramatorskyi", "Kyiv", "Nikopolskyi", "Kryvorizkyi", 
+    "Dnistrovskyi", "Khersonskyi", "Kremenchutskyi", "Novhorod-Siverskyi", 
+    "Mykolaivskyi", "Chernivetskyi", "Khmilnytskyi", "Chernihivskyi", 
+    "Kamianskyi", "Iziumskyi", "Konotopskyi", "Synelnykivskyi", 
+    "Romenskyi", "Prylutskyi", "Rivnenskyi", "Chuhuivskyi", "Pokrovskyi", 
+    "Beryslavskyi", "Stryiskyi", "Drohobytskyi", "Korostenskyi", 
+    "Poltavskyi", "Izmailskyi", "Okhtyrskyi", "Khmelnytskyi", 
+    "Voznesenskyi", "Dniprovskyi", "Zhytomyrskyi", "Kupianskyi", 
+    "Samarivskyi", "Berehivskyi", "Boryspilskyi", "Volodymyrskyi", 
+    "Zaporizkyi", "Pervomaiskyi", "Kolomyiskyi", "Vinnytskyi", 
+    "Shostkynskyi", "Nizhynskyi", "Umanskyi", "Myrhorodskyi", 
+    "Brovarskyi", "Bolhradskyi", "Fastivskyi", "Mukachivskyi", 
+    "Ivano-Frankivskyi", "Ternopilskyi", "Berezivskyi", "Varaskyi", 
+    "Haisynskyi", "Bashtanskyi", "Zolotoniskyi", "Kropyvnytskyi", 
+    "Tulchynskyi", "Lubenskyi", "Lozivskyi", "Zhmerynskyi", 
+    "Holovanivskyi", "Cherkaskyi", "Buchanskyi", "Odeskyi", 
+    "Oleksandriiskyi", "Bilotserkivskyi", "Podilskyi", "Uzhhorodskyi", 
+    "Lutskyi", "Pavlohradskyi", "Zviahelskyi", "Kaluskyi", "Obukhivskyi", 
+    "Chortkivskyi", "Vasylivskyi", "Lvivskyi", "Berdychivskyi", 
+    "Kovelskyi", "Shepetivskyi", "Tiachivskyi", "Kamianets-Podilskyi", 
+    "Kremenetskyi", "Yavorivskyi", "Bilhorod-Dnistrovskyi", "Rakhivskyi", 
+    "Zvenyhorodskyi", "Mohyliv-Podilskyi", "Sarnenskyi", "Sheptytskyi", 
+    "Vyshhorodskyi", "Khustskyi", "Rozdilnianskyi", "Nadvirnianskyi", 
+    "Kamin-Kashyrskyi", "Zolochivskyi", "Polohivskyi"
+  ))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+UKR$surveyed <- UKR$adm2_name %in% ukr_msna_a2$admin2
+#check
+sum(UKR$surveyed)
+```
+plot
+```{r}
+ggplot(UKR) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+load DRC admin 2 
+```{r}
+DRC <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/cod_admin_boundaries.shp.zip/cod_admin2.shp")
+```
+
+paste surveyed health zones 
+```{r}
+drc_msna_a2 <- data.frame(
+  admin2 = c(
+    "Aru", "Uvira", "Mwenga", "Fizi", "Kalehe", "Walungu", "Kabare", 
+    "Rutshuru", "Masisi", "Walikale", "Djugu", "Beni", "Lubero", 
+    "Shabunda", "Oicha"
+  ))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+DRC$surveyed <- DRC$adm2_name %in% drc_msna_a2$admin2
+#check
+sum(DRC$surveyed)
+```
+plot
+```{r}
+ggplot(DRC) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
+load somalia admin 2
+```{r}
+SOM <- st_read("/vsizip/C:/Users/AdelaideDalton/OneDrive - London School of Hygiene and Tropical Medicine/Documents/country_shapefiles/som_admin_boundaries.shp.zip/som_admin2.shp")
+```
+paste surveyed admin 2 
+```{r}
+som_msna_a2 <- data.frame(
+  admin2 = c(
+    "SO1604", "SO1304", "SO1202", "SO1501", "SO1104", "SO1103", "SO2001", 
+    "SO2603", "SO2606", "SO2602", "SO2401", "SO2604", "SO2605", "SO2403", 
+    "SO2002", "SO2404", "SO2402", "SO1801", "SO2003", "SO2101", "SO1802", 
+    "SO2504", "SO1803", "SO2301", "SO2302", "SO1901", "SO1701", "SO1902", 
+    "SO1302", "SO1903", "SO1503", "SO2210", "SO2203", "SO2601", "SO1101", 
+    "SO1102"
+  ))
+```
+
+add a column which identifies which admin 2 have been surveyed from the MSNA REACH
+```{r}
+SOM$surveyed <- SOM$adm2_pcode %in% som_msna_a2$admin2
+#check
+sum(SOM$surveyed)
+```
+plot
+```{r}
+ggplot(SOM) +
+  geom_sf(aes(fill = surveyed), color = "grey40", size = 0.1) +
+  scale_fill_manual(values = c("TRUE" = "red", "FALSE" = "lightgrey")) +
+  theme_minimal()
+```
